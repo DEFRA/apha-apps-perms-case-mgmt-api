@@ -155,7 +155,8 @@ describe('emailApplicationHandler', () => {
       {
         email: testEmail,
         fullName: testFullName,
-        reference: testReferenceNumber
+        reference: testReferenceNumber,
+        language: 'en'
       },
       config.get('notify').tb.applicantConfirmation
     )
@@ -182,7 +183,8 @@ describe('emailApplicationHandler', () => {
       {
         email: testEmail,
         fullName: testFullName,
-        reference: testReferenceNumber
+        reference: testReferenceNumber,
+        language: 'en'
       },
       config.get('notify').tb.applicantConfirmation
     )
@@ -207,10 +209,30 @@ describe('emailApplicationHandler', () => {
       {
         email: testEmail,
         fullName: testFullName,
-        reference: testReferenceNumber
+        reference: testReferenceNumber,
+        language: 'en'
       },
       config.get('notify').tb.applicantConfirmation
     )
     expect(response).toBeUndefined()
+  })
+
+  it('should pass the Welsh language to the applicant confirmation email', async () => {
+    const welshApplication = createApplication({
+      ...mockApplication.data,
+      keyFacts: { language: { type: 'text', value: 'cy' } }
+    })
+
+    await emailApplicationHandler(welshApplication, testReferenceNumber)
+
+    expect(sendEmailToApplicant).toHaveBeenCalledWith(
+      {
+        email: testEmail,
+        fullName: testFullName,
+        reference: testReferenceNumber,
+        language: 'cy'
+      },
+      config.get('notify').tb.applicantConfirmation
+    )
   })
 })

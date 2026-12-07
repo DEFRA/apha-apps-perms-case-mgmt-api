@@ -81,12 +81,14 @@ export const sendApplicantConfirmationEmail = async (
 ) => {
   const { emailAddress: applicantEmail, fullName: applicantFullName } =
     getApplicantDetails(application)
+  const language = application.language
 
   await sendEmailToApplicant(
     {
       email: applicantEmail,
       fullName: escapeMarkdown(applicantFullName) ?? '',
-      reference: reference ?? ''
+      reference: reference ?? '',
+      language: language ?? 'en'
     },
     application.emailConfig.applicantConfirmation
   )

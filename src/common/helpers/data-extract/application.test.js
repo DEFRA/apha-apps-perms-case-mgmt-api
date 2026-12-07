@@ -46,7 +46,8 @@ describe('Application', () => {
     ],
     keyFacts: {
       licenceType: { type: 'text', value: 'LICENCE_TYPE' },
-      requesterCph: { type: 'text', value: 'CPH_NUMBER' }
+      requesterCph: { type: 'text', value: 'CPH_NUMBER' },
+      language: { type: 'text', value: 'cy' }
     }
   }
 
@@ -57,6 +58,7 @@ describe('Application', () => {
     expect(application.journeyId).toBe('JOURNEY_ID')
     expect(application.licenceType).toBe('LICENCE_TYPE')
     expect(application.requesterCph).toBe('CPH_NUMBER')
+    expect(application.language).toBe('cy')
   })
 
   it('returns wrapped sections and finds a section by key', () => {
@@ -78,5 +80,6 @@ describe('Application', () => {
     expect(application.get('section-1')).toBeUndefined()
     expect(application.licenceType).toBeUndefined()
     expect(application.requesterCph).toBeUndefined()
+    expect(application.language).toBeUndefined()
   })
 })
