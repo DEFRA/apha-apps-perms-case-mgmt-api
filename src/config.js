@@ -178,6 +178,12 @@ const config = convict({
           default: null,
           nullable: true,
           env: 'TB_NOTIFY_APPLICANT_CONFIRMATION_TEMPLATE_ID'
+        },
+        templateIdWelsh: /** @type {SchemaObj<string | null>} */ {
+          format: String,
+          default: null,
+          nullable: true,
+          env: 'TB_NOTIFY_APPLICANT_CONFIRMATION_TEMPLATE_ID_WELSH'
         }
       }
     },

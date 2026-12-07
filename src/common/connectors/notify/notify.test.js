@@ -157,7 +157,8 @@ describe('sendEmailToApplicant', () => {
   const testData = {
     email: 'test@mail.com',
     fullName: 'Test User',
-    reference: '123456789'
+    reference: '123456789',
+    language: 'en'
   }
 
   afterEach(() => {
@@ -201,6 +202,27 @@ describe('sendEmailToApplicant', () => {
       })
       expect(options?.timeout).toBe(notifyConfig.timeout)
       expect(response).toEqual(mockResponse)
+    })
+
+    it('should use the Welsh confirmation template for Welsh applicants', async () => {
+      const emailConfig = {
+        ...notifyConfig.tb.applicantConfirmation,
+        templateId: 'english-template-id',
+        templateIdWelsh: 'welsh-template-id'
+      }
+
+      await sendEmailToApplicant({ ...testData, language: 'cy' }, emailConfig)
+
+      const [, options] = wreckSpy.mock.calls[0]
+
+      expect(JSON.parse(options.payload ?? '')).toEqual({
+        personalisation: {
+          applicant_name: testData.fullName,
+          application_reference_number: testData.reference
+        },
+        email_address: testData.email,
+        template_id: 'welsh-template-id'
+      })
     })
   })
 

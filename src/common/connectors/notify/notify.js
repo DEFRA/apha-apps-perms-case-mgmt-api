@@ -7,7 +7,7 @@ import { statusCodes } from '../../constants/status-codes.js'
  * @typedef {{file: string, filename: string, confirm_email_before_download: boolean, retention_period: string}} LinkToFileData
  * @typedef {{ content: string, link_to_file?: LinkToFileData | string}} CaseWorkerEmailParams
  * @typedef {{ applicant_name: string, application_reference_number: string }} ApplicantEmailParams
- * @typedef {{ email: string, fullName: string, reference: string }} ApplicantEmailData
+ * @typedef {{ email: string, fullName: string, reference: string, language: string }} ApplicantEmailData
  * @typedef {{ template_id: string, email_address: string, personalisation: CaseWorkerEmailParams | ApplicantEmailParams }} NotifyPayload
  */
 
@@ -33,10 +33,10 @@ export async function sendEmailToCaseWorker(data, emailConfig) {
  * @param {ApplicantEmailData} data
  */
 export async function sendEmailToApplicant(data, emailConfig) {
-  const { templateId } = emailConfig
+  const { templateId, templateIdWelsh } = emailConfig
 
   const payload = {
-    template_id: templateId,
+    template_id: data.language === 'cy' ? templateIdWelsh : templateId,
     email_address: data.email,
     personalisation: {
       applicant_name: data.fullName,

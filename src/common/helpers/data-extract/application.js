@@ -18,7 +18,7 @@
  * @typedef {{ type: 'name', value: Name }} NameKeyFact
  * @typedef {{ type: 'file', value: string[] }} FileKeyFact
  * @typedef { TextKeyFact | NumberKeyFact | AddressKeyFact | NameKeyFact | FileKeyFact } TypedKeyFact
- * @typedef {{ licenceType?: TypedKeyFact, requester?: TypedKeyFact, movementDirection?: TypedKeyFact, additionalInformation?: TypedKeyFact, numberOfCattle?: TypedKeyFact, originCph?: TypedKeyFact, destinationCph?: TypedKeyFact, originAddress?: TypedKeyFact, destinationAddress?: TypedKeyFact, originKeeperName?: TypedKeyFact, destinationKeeperName?: TypedKeyFact, requesterCph?: TypedKeyFact, biosecurityMaps?: FileKeyFact }} TBKeyFacts
+ * @typedef {{ licenceType?: TypedKeyFact, requester?: TypedKeyFact, movementDirection?: TypedKeyFact, additionalInformation?: TypedKeyFact, numberOfCattle?: TypedKeyFact, originCph?: TypedKeyFact, destinationCph?: TypedKeyFact, originAddress?: TypedKeyFact, destinationAddress?: TypedKeyFact, originKeeperName?: TypedKeyFact, destinationKeeperName?: TypedKeyFact, requesterCph?: TypedKeyFact, biosecurityMaps?: FileKeyFact, country?: TextKeyFact, language?: TextKeyFact }} TBKeyFacts
  * @typedef {{ journeyId: string, sections: SectionData[], keyFacts?: TBKeyFacts }} ApplicationData
  */
 
@@ -90,6 +90,10 @@ export class Application {
 
   get data() {
     return this._data
+  }
+
+  get language() {
+    return this._data.keyFacts?.language?.value
   }
 }
 
