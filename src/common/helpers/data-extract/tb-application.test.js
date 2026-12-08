@@ -599,6 +599,53 @@ describe('TbApplication', () => {
     })
   })
 
+  describe('countyCode', () => {
+    it('should return the first two digits of the requester CPH', () => {
+      const applicationData = {
+        ...BASE_APPLICATION_DATA,
+        sections: [
+          {
+            ...ORIGIN_SECTION_BASE,
+            questionAnswers: [
+              ON_OFF_FARM_QUESTION('off'),
+              ORIGIN_CPH_QUESTION('12/345/6789')
+            ]
+          }
+        ]
+      }
+
+      const application = new TbApplication(applicationData)
+
+      expect(application.countyCode).toBe('12')
+    })
+
+    it('should return the first two digits of the destination CPH for on-farm movements', () => {
+      const applicationData = {
+        ...BASE_APPLICATION_DATA,
+        sections: [
+          {
+            ...ORIGIN_SECTION_BASE,
+            questionAnswers: [ON_OFF_FARM_QUESTION('on')]
+          },
+          {
+            ...DESTINATION_SECTION_BASE,
+            questionAnswers: [DESTINATION_CPH_QUESTION('98/765/4321')]
+          }
+        ]
+      }
+
+      const application = new TbApplication(applicationData)
+
+      expect(application.countyCode).toBe('98')
+    })
+
+    it('should return an empty string when the requester CPH is missing', () => {
+      const application = new TbApplication(BASE_APPLICATION_DATA)
+
+      expect(application.countyCode).toBe('')
+    })
+  })
+
   describe('inheritance from Application class', () => {
     it('should inherit journeyId property from parent Application class', () => {
       const applicationData = {

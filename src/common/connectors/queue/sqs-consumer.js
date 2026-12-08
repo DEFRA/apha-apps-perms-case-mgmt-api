@@ -106,10 +106,16 @@ const processApplicationAndAcknowledge = async (message) => {
   let sendToSharepoint = featureFlags.sharepointIntegrationEnabled
   let sendToCaseManagement = featureFlags.caseManagementIntegrationEnabled
 
+  const { sharepointOnlyCountyCodes, trafficSplitting } = config.get('routing')
+
+  if (sharepointOnlyCountyCodes?.includes(application.countyCode)) {
+    sendToCaseManagement = false
+  }
+
   if (sendToSharepoint && sendToCaseManagement && application.licenceType) {
-    const split = config
-      .get('trafficSplitting')
-      .find(({ value }) => value === application.licenceType)
+    const split = trafficSplitting.find(
+      ({ value }) => value === application.licenceType
+    )
 
     if (split) {
       const trafficRoll = Math.random() * 100

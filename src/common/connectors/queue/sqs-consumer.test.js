@@ -334,12 +334,72 @@ describe('SQS Consumer Connector', () => {
       })
     })
 
-    describe('traffic splitting', () => {
+    describe('Application routing', () => {
       beforeEach(() => {
         sqsMock.on(ReceiveMessageCommand).resolves({ Messages: [sqsMessage] })
         jest
           .spyOn(TbApplication.prototype, 'licenceType', 'get')
           .mockReturnValue('TB15')
+      })
+
+      it('should not send applications from configured county codes to Case Management', async () => {
+        const countyCodeApplicationData = {
+          ...applicationData,
+          sections: [
+            ...applicationData.sections,
+            {
+              title: 'Origin Information',
+              sectionKey: 'origin',
+              questionAnswers: [
+                {
+                  question: 'On or off farm',
+                  questionKey: 'onOffFarm',
+                  answer: {
+                    type: 'radio',
+                    value: 'off',
+                    displayText: 'Off'
+                  }
+                },
+                {
+                  question: 'CPH Number',
+                  questionKey: 'cphNumber',
+                  answer: {
+                    type: 'text',
+                    value: '12/345/6789',
+                    displayText: '12/345/6789'
+                  }
+                }
+              ]
+            }
+          ]
+        }
+        sqsMock.on(ReceiveMessageCommand).resolves({
+          Messages: [
+            {
+              ...sqsMessage,
+              Body: JSON.stringify({
+                application: countyCodeApplicationData,
+                reference: testReference
+              })
+            }
+          ]
+        })
+        spyOnConfigMany({
+          featureFlags: {
+            sharepointIntegrationEnabled: true,
+            caseManagementIntegrationEnabled: true
+          },
+          routing: {
+            sharepointOnlyCountyCodes: ['12'],
+            trafficSplitting: []
+          }
+        })
+
+        await sqs.pollOnce()
+
+        expect(mockedSharepoint).toHaveBeenCalledTimes(1)
+        expect(mockedSharepoint.mock.calls[0][0].countyCode).toBe('12')
+        expect(mockedCaseManagement).not.toHaveBeenCalled()
       })
 
       it.each([
@@ -357,13 +417,15 @@ describe('SQS Consumer Connector', () => {
               sharepointIntegrationEnabled: true,
               caseManagementIntegrationEnabled: true
             },
-            trafficSplitting: [
-              {
-                value: 'TB15',
-                sharepoint: sharepointPercentage,
-                salesforce: 100 - sharepointPercentage
-              }
-            ]
+            routing: {
+              trafficSplitting: [
+                {
+                  value: 'TB15',
+                  sharepoint: sharepointPercentage,
+                  salesforce: 100 - sharepointPercentage
+                }
+              ]
+            }
           })
 
           await sqs.pollOnce()
@@ -417,7 +479,9 @@ describe('SQS Consumer Connector', () => {
             sharepointIntegrationEnabled: true,
             caseManagementIntegrationEnabled: true
           },
-          trafficSplitting: []
+          routing: {
+            trafficSplitting: []
+          }
         })
 
         await sqs.pollOnce()

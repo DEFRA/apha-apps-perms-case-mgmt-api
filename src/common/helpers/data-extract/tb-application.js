@@ -91,6 +91,13 @@ export class TbApplication extends Application {
   }
 
   /**
+   * Gets the county code from the CPH number (first two digits)
+   */
+  get countyCode() {
+    return this.requesterCph.substring(0, 2)
+  }
+
+  /**
    * @private
    * @returns {boolean}
    */
