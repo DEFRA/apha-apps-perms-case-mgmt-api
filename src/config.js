@@ -1,11 +1,13 @@
 import convict from 'convict'
 import convictFormatWithValidator from 'convict-format-with-validator'
 
+import { convictValidateCountyCodeList } from './common/helpers/convict/validate-county-code-list.js'
 import { convictValidateMongoUri } from './common/helpers/convict/validate-mongo-uri.js'
 import { convictValidateTrafficSplitting } from './common/helpers/convict/validate-traffic-splitting.js'
 
 convict.addFormat(convictValidateTrafficSplitting)
 convict.addFormat(convictValidateMongoUri)
+convict.addFormat(convictValidateCountyCodeList)
 convict.addFormats(convictFormatWithValidator)
 
 const isProduction = process.env.NODE_ENV === 'production'
@@ -408,11 +410,19 @@ const config = convict({
       env: 'INTEGRATION_BRIDGE_TIMEOUT'
     }
   },
-  trafficSplitting: {
-    doc: 'Traffic splitting configuration',
-    format: 'traffic-splitting',
-    default: [],
-    env: 'TRAFFIC_SPLITTING'
+  routing: {
+    sharepointOnlyCountyCodes: {
+      doc: 'Comma-separated list of county codes that will be routed to Sharepoint only',
+      format: 'county-code-list',
+      default: [],
+      env: 'SHAREPOINT_ONLY_COUNTY_CODES'
+    },
+    trafficSplitting: {
+      doc: 'Traffic splitting configuration',
+      format: 'traffic-splitting',
+      default: [],
+      env: 'TRAFFIC_SPLITTING'
+    }
   }
 })
 
