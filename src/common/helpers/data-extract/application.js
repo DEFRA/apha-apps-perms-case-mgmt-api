@@ -95,6 +95,15 @@ export class Application {
   get language() {
     return this._data.keyFacts?.language?.value
   }
+
+  /**
+   * The country of the requester's CPH: 'England', 'Wales' or 'Scotland'.
+   * Undefined when the UI couldn't work it out, for older queued messages and
+   * for application types that don't send it.
+   */
+  get country() {
+    return this._data.keyFacts?.country?.value
+  }
 }
 
 export class Section {

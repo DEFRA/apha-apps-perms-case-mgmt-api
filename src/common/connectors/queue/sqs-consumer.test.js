@@ -7,9 +7,9 @@ import { mockClient } from 'aws-sdk-client-mock'
 import * as sqs from './sqs-consumer.js'
 import * as sharepoint from '../../helpers/sharepoint/sharepoint.js'
 import * as caseManagement from '../../helpers/case-management/case-management.js'
-import { spyOnConfig, spyOnConfigMany } from '../../test-helpers/config.js'
+import { spyOnConfig } from '../../test-helpers/config.js'
 import { createApplication } from '../../helpers/data-extract/data-extract.js'
-import { TbApplication } from '../../helpers/data-extract/tb-application.js'
+import * as routing from '../../helpers/routing/routing.js'
 
 /**
  * @import {ApplicationData} from '../../helpers/data-extract/application.js'
@@ -335,161 +335,26 @@ describe('SQS Consumer Connector', () => {
     })
 
     describe('Application routing', () => {
-      beforeEach(() => {
+      it('should send the application only to the integrations the routing picks', async () => {
         sqsMock.on(ReceiveMessageCommand).resolves({ Messages: [sqsMessage] })
-        jest
-          .spyOn(TbApplication.prototype, 'licenceType', 'get')
-          .mockReturnValue('TB15')
-      })
-
-      it('should not send applications from configured county codes to Case Management', async () => {
-        const countyCodeApplicationData = {
-          ...applicationData,
-          sections: [
-            ...applicationData.sections,
-            {
-              title: 'Origin Information',
-              sectionKey: 'origin',
-              questionAnswers: [
-                {
-                  question: 'On or off farm',
-                  questionKey: 'onOffFarm',
-                  answer: {
-                    type: 'radio',
-                    value: 'off',
-                    displayText: 'Off'
-                  }
-                },
-                {
-                  question: 'CPH Number',
-                  questionKey: 'cphNumber',
-                  answer: {
-                    type: 'text',
-                    value: '12/345/6789',
-                    displayText: '12/345/6789'
-                  }
-                }
-              ]
-            }
-          ]
-        }
-        sqsMock.on(ReceiveMessageCommand).resolves({
-          Messages: [
-            {
-              ...sqsMessage,
-              Body: JSON.stringify({
-                application: countyCodeApplicationData,
-                reference: testReference
-              })
-            }
-          ]
-        })
-        spyOnConfigMany({
-          featureFlags: {
-            sharepointIntegrationEnabled: true,
-            caseManagementIntegrationEnabled: true
-          },
-          routing: {
-            sharepointOnlyCountyCodes: ['12'],
-            trafficSplitting: []
-          }
-        })
-
-        await sqs.pollOnce()
-
-        expect(mockedSharepoint).toHaveBeenCalledTimes(1)
-        expect(mockedSharepoint.mock.calls[0][0].countyCode).toBe('12')
-        expect(mockedCaseManagement).not.toHaveBeenCalled()
-      })
-
-      it.each([
-        [59, 60, 'SharePoint'],
-        [60, 60, 'Case Management'],
-        [0, 0, 'Case Management'],
-        [99, 100, 'SharePoint'],
-        [100, 100, 'Case Management']
-      ])(
-        'should route a roll of %i with a %i%% SharePoint split to %s only',
-        async (trafficRoll, sharepointPercentage, destination) => {
-          jest.spyOn(Math, 'random').mockReturnValue(trafficRoll / 100)
-          spyOnConfigMany({
-            featureFlags: {
-              sharepointIntegrationEnabled: true,
-              caseManagementIntegrationEnabled: true
-            },
-            routing: {
-              trafficSplitting: [
-                {
-                  value: 'TB15',
-                  sharepoint: sharepointPercentage,
-                  salesforce: 100 - sharepointPercentage
-                }
-              ]
-            }
-          })
-
-          await sqs.pollOnce()
-
-          expect(mockedSharepoint).toHaveBeenCalledTimes(
-            destination === 'SharePoint' ? 1 : 0
-          )
-          expect(mockedCaseManagement).toHaveBeenCalledTimes(
-            destination === 'Case Management' ? 1 : 0
-          )
-          expect(
-            mockedSharepoint.mock.calls.length +
-              mockedCaseManagement.mock.calls.length
-          ).toBe(1)
-        }
-      )
-
-      it('should use only SharePoint when Case Management is disabled', async () => {
         spyOnConfig('featureFlags', {
           sharepointIntegrationEnabled: true,
-          caseManagementIntegrationEnabled: false
-        })
-
-        await sqs.pollOnce()
-
-        expect(mockedSharepoint).toHaveBeenCalledWith(
-          expectedApplication,
-          testReference
-        )
-        expect(mockedCaseManagement).not.toHaveBeenCalled()
-      })
-
-      it('should use only Case Management when SharePoint is disabled', async () => {
-        spyOnConfig('featureFlags', {
-          sharepointIntegrationEnabled: false,
           caseManagementIntegrationEnabled: true
         })
+        const chooseDestinationsSpy = jest
+          .spyOn(routing, 'chooseDestinations')
+          .mockReturnValue({
+            sendToSharepoint: false,
+            sendToCaseManagement: true
+          })
 
         await sqs.pollOnce()
 
+        expect(chooseDestinationsSpy).toHaveBeenCalledWith(
+          expectedApplication,
+          testReference
+        )
         expect(mockedSharepoint).not.toHaveBeenCalled()
-        expect(mockedCaseManagement).toHaveBeenCalledWith(
-          expectedApplication,
-          testReference
-        )
-      })
-
-      it('should process through both integrations when no split is configured for the licence type', async () => {
-        spyOnConfigMany({
-          featureFlags: {
-            sharepointIntegrationEnabled: true,
-            caseManagementIntegrationEnabled: true
-          },
-          routing: {
-            trafficSplitting: []
-          }
-        })
-
-        await sqs.pollOnce()
-
-        expect(mockedSharepoint).toHaveBeenCalledWith(
-          expectedApplication,
-          testReference
-        )
         expect(mockedCaseManagement).toHaveBeenCalledWith(
           expectedApplication,
           testReference
