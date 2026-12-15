@@ -15,7 +15,7 @@ const defaultHeight = 1080
  * @param {Buffer} buffer - The image buffer to be resized.
  * @param {number} width - The desired width of the resized image. Defaults to `defaultWidth`.
  * @param {number} height - The desired height of the resized image. Defaults to `defaultHeight`.
- * @returns {sharp.Sharp} - A Sharp instance representing the resized image.
+ * @returns {import('sharp').Sharp} - A Sharp instance representing the resized image.
  */
 const resizeImage = (buffer, width = defaultWidth, height = defaultHeight) => {
   const compressed = sharp(buffer)
