@@ -85,7 +85,7 @@ export class Application {
   }
 
   get requesterCph() {
-    return this._data.keyFacts?.requesterCph?.value
+    return /** @type {TextKeyFact} */ (this._data.keyFacts?.requesterCph)?.value
   }
 
   get data() {

@@ -38,8 +38,7 @@ jest.mock('../../../common/connectors/sharepoint/sharepoint.js', () => ({
   getListItemByFieldValue: jest.fn()
 }))
 jest.mock('./sharepoint-item.js', () => ({
-  createSharepointItem: jest.fn(),
-  validateKeyFactsPayload: jest.fn()
+  createSharepointItem: jest.fn()
 }))
 const mockLoggerInfo = jest.fn()
 const mockLoggerError = jest.fn()

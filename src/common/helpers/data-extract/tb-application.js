@@ -70,69 +70,10 @@ export class TbApplication extends Application {
     return this.isTbRestricted(this.destinationType)
   }
 
-  get licenceType() {
-    if (this.isOriginUnrestricted && this.isDestinationRestricted) {
-      return 'TB15'
-    }
-
-    if (this.isOriginRestricted && this.isDestinationRestricted) {
-      return 'TB16'
-    }
-
-    if (this.isTb16eCase()) {
-      return 'TB16e'
-    }
-
-    if (this.isOriginRestricted && this.destinationType === 'slaughter') {
-      return 'TB24c'
-    }
-
-    return ''
-  }
-
   /**
    * Gets the county code from the CPH number (first two digits)
    */
   get countyCode() {
-    return this.requesterCph.substring(0, 2)
-  }
-
-  /**
-   * @private
-   * @returns {boolean}
-   */
-  isTb16eCase() {
-    const saleDestinationTypes = ['dedicated-sale', 'afu', 'afu-or-market']
-    const isDestinationSale = saleDestinationTypes.includes(
-      this.destinationType
-    )
-    const isAfuToSpecialDestination =
-      this.originType === 'afu' &&
-      ['slaughter', ...saleDestinationTypes].includes(this.destinationType)
-
-    return (
-      (this.isOriginRestricted && isDestinationSale) ||
-      isAfuToSpecialDestination
-    )
-  }
-
-  /**
-   * @return {string} The CPH number of the requester
-   */
-  get requesterCph() {
-    const origin = this.get('origin')
-    const destination = this.get('destination')
-
-    const onOffFarm = origin?.get('onOffFarm')?.answer
-
-    const originCph = /** @type {TextAnswer} */ (
-      origin?.get('cphNumber')?.answer
-    )
-    const destinationCph = /** @type {TextAnswer} */ (
-      destination?.get('destinationFarmCph')?.answer
-    )
-
-    const isOnFarm = onOffFarm?.value === 'on'
-    return (isOnFarm ? destinationCph : originCph)?.value || ''
+    return this.requesterCph?.substring(0, 2) ?? ''
   }
 }

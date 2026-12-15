@@ -9,7 +9,6 @@ import * as sharepoint from '../../helpers/sharepoint/sharepoint.js'
 import * as caseManagement from '../../helpers/case-management/case-management.js'
 import { spyOnConfig, spyOnConfigMany } from '../../test-helpers/config.js'
 import { createApplication } from '../../helpers/data-extract/data-extract.js'
-import { TbApplication } from '../../helpers/data-extract/tb-application.js'
 
 /**
  * @import {ApplicationData} from '../../helpers/data-extract/application.js'
@@ -43,7 +42,11 @@ const applicationData = {
         }
       ]
     }
-  ]
+  ],
+  keyFacts: {
+    licenceType: { type: 'text', value: 'TB15' },
+    requesterCph: { type: 'text', value: '12/345/6789' }
+  }
 }
 const expectedApplication = createApplication(applicationData)
 const sqsMessage = {
@@ -337,53 +340,9 @@ describe('SQS Consumer Connector', () => {
     describe('Application routing', () => {
       beforeEach(() => {
         sqsMock.on(ReceiveMessageCommand).resolves({ Messages: [sqsMessage] })
-        jest
-          .spyOn(TbApplication.prototype, 'licenceType', 'get')
-          .mockReturnValue('TB15')
       })
 
       it('should not send applications from configured county codes to Case Management', async () => {
-        const countyCodeApplicationData = {
-          ...applicationData,
-          sections: [
-            ...applicationData.sections,
-            {
-              title: 'Origin Information',
-              sectionKey: 'origin',
-              questionAnswers: [
-                {
-                  question: 'On or off farm',
-                  questionKey: 'onOffFarm',
-                  answer: {
-                    type: 'radio',
-                    value: 'off',
-                    displayText: 'Off'
-                  }
-                },
-                {
-                  question: 'CPH Number',
-                  questionKey: 'cphNumber',
-                  answer: {
-                    type: 'text',
-                    value: '12/345/6789',
-                    displayText: '12/345/6789'
-                  }
-                }
-              ]
-            }
-          ]
-        }
-        sqsMock.on(ReceiveMessageCommand).resolves({
-          Messages: [
-            {
-              ...sqsMessage,
-              Body: JSON.stringify({
-                application: countyCodeApplicationData,
-                reference: testReference
-              })
-            }
-          ]
-        })
         spyOnConfigMany({
           featureFlags: {
             sharepointIntegrationEnabled: true,

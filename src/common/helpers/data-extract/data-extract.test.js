@@ -4,13 +4,6 @@ import {
   getSectionsFromPayload
 } from './data-extract.js'
 
-import {
-  originSection,
-  destinationSection,
-  destinationType,
-  originType
-} from '../../test-helpers/application.js'
-
 /**
  * @import {SectionData, QuestionAnswerData} from './application.js'
  */
@@ -91,211 +84,17 @@ describe('getQuestionFromSections', () => {
   })
 })
 
-describe('getTbLicenceType', () => {
-  const restrictedTypes = ['tb-restricted-farm', 'other'].map((destination) => [
-    destination
-  ])
-  it.each(restrictedTypes)(
-    'should return TB15 if origin type is market & destination type is restricted',
-    (destinationTypeSelected) => {
-      const applicationData = {
-        journeyId:
-          'GET_PERMISSION_TO_MOVE_ANIMALS_UNDER_DISEASE_CONTROLS_TB_ENGLAND',
-        sections: [
-          originSection([originType('market')]),
-          destinationSection([destinationType(destinationTypeSelected)])
-        ]
-      }
-
-      const application = createApplication(applicationData)
-
-      expect(application.licenceType).toBe('TB15')
-    }
-  )
-
-  it.each(restrictedTypes)(
-    'should return TB15 if origin type is unrestricted farm & destination type is tb restricted farm',
-    (destinationTypeSelected) => {
-      const applicationData = {
-        journeyId:
-          'GET_PERMISSION_TO_MOVE_ANIMALS_UNDER_DISEASE_CONTROLS_TB_ENGLAND',
-        sections: [
-          originSection([originType('unrestricted-farm')]),
-          destinationSection([destinationType(destinationTypeSelected)])
-        ]
-      }
-
-      const application = createApplication(applicationData)
-
-      expect(application.licenceType).toBe('TB15')
-    }
-  )
-
-  it.each(restrictedTypes)(
-    'should return empty string if origin type is afu & destination type is restricted (as it is not a supported journey)',
-    (destinationTypeSelected) => {
-      const applicationData = {
-        journeyId:
-          'GET_PERMISSION_TO_MOVE_ANIMALS_UNDER_DISEASE_CONTROLS_TB_ENGLAND',
-        sections: [
-          originSection([originType('afu')]),
-          destinationSection([destinationType(destinationTypeSelected)])
-        ]
-      }
-
-      const application = createApplication(applicationData)
-
-      expect(application.licenceType).toBe('')
-    }
-  )
-
-  it.each(restrictedTypes)(
-    'should return TB16 if origin type is restricted & destination type is tb restricted farm',
-    (originTypeSelected) => {
-      const applicationData = {
-        journeyId:
-          'GET_PERMISSION_TO_MOVE_ANIMALS_UNDER_DISEASE_CONTROLS_TB_ENGLAND',
-        sections: [
-          originSection([originType(originTypeSelected)]),
-          destinationSection([destinationType('tb-restricted-farm')])
-        ]
-      }
-
-      const application = createApplication(applicationData)
-
-      expect(application.licenceType).toBe('TB16')
-    }
-  )
-
-  it.each(restrictedTypes)(
-    'should return TB16 if origin type is restricted & destination type is other',
-    (originTypeSelected) => {
-      const applicationData = {
-        journeyId:
-          'GET_PERMISSION_TO_MOVE_ANIMALS_UNDER_DISEASE_CONTROLS_TB_ENGLAND',
-        sections: [
-          originSection([originType(originTypeSelected)]),
-          destinationSection([destinationType('other')])
-        ]
-      }
-
-      const application = createApplication(applicationData)
-
-      expect(application.licenceType).toBe('TB16')
-    }
-  )
-
-  it.each(restrictedTypes)(
-    'should return TB16e if origin type is restricted & destination type is dedicated sale',
-    (originTypeSelected) => {
-      const applicationData = {
-        journeyId:
-          'GET_PERMISSION_TO_MOVE_ANIMALS_UNDER_DISEASE_CONTROLS_TB_ENGLAND',
-        sections: [
-          originSection([originType(originTypeSelected)]),
-          destinationSection([destinationType('dedicated-sale')])
-        ]
-      }
-
-      const application = createApplication(applicationData)
-
-      expect(application.licenceType).toBe('TB16e')
-    }
-  )
-
-  it.each(restrictedTypes)(
-    'should return TB16e if origin type is restricted & destination type is afu',
-    (originTypeSelected) => {
-      const applicationData = {
-        journeyId:
-          'GET_PERMISSION_TO_MOVE_ANIMALS_UNDER_DISEASE_CONTROLS_TB_ENGLAND',
-        sections: [
-          originSection([originType(originTypeSelected)]),
-          destinationSection([destinationType('afu')])
-        ]
-      }
-
-      const application = createApplication(applicationData)
-
-      expect(application.licenceType).toBe('TB16e')
-    }
-  )
-
-  it('should return TB16e if the origin is afu and the destination is slaughter', () => {
-    const applicationData = {
+describe('licenceType', () => {
+  it('should return the licence type from key facts', () => {
+    const application = createApplication({
       journeyId:
         'GET_PERMISSION_TO_MOVE_ANIMALS_UNDER_DISEASE_CONTROLS_TB_ENGLAND',
-      sections: [
-        originSection([originType('afu')]),
-        destinationSection([destinationType('slaughter')])
-      ]
-    }
-
-    const application = createApplication(applicationData)
-
-    expect(application.licenceType).toBe('TB16e')
-  })
-
-  it('should return TB16e if the origin is afu and the destination is afu', () => {
-    const applicationData = {
-      journeyId:
-        'GET_PERMISSION_TO_MOVE_ANIMALS_UNDER_DISEASE_CONTROLS_TB_ENGLAND',
-      sections: [
-        originSection([originType('afu')]),
-        destinationSection([destinationType('afu')])
-      ]
-    }
-
-    const application = createApplication(applicationData)
-
-    expect(application.licenceType).toBe('TB16e')
-  })
-
-  it('should return TB16e if the origin is afu and the destination is dedicated-sale', () => {
-    const applicationData = {
-      journeyId:
-        'GET_PERMISSION_TO_MOVE_ANIMALS_UNDER_DISEASE_CONTROLS_TB_ENGLAND',
-      sections: [
-        originSection([originType('afu')]),
-        destinationSection([destinationType('dedicated-sale')])
-      ]
-    }
-
-    const application = createApplication(applicationData)
-
-    expect(application.licenceType).toBe('TB16e')
-  })
-
-  it.each(restrictedTypes)(
-    'should return TB24c if the origin is restricted & the destination is slaughter',
-    (originTypeSelected) => {
-      const applicationData = {
-        journeyId:
-          'GET_PERMISSION_TO_MOVE_ANIMALS_UNDER_DISEASE_CONTROLS_TB_ENGLAND',
-        sections: [
-          originSection([originType(originTypeSelected)]),
-          destinationSection([destinationType('slaughter')])
-        ]
+      sections: [],
+      keyFacts: {
+        licenceType: { type: 'text', value: 'TB15' }
       }
+    })
 
-      const application = createApplication(applicationData)
-
-      expect(application.licenceType).toBe('TB24c')
-    }
-  )
-
-  it('should return an empty string if no conditions are met', () => {
-    const applicationData = {
-      journeyId:
-        'GET_PERMISSION_TO_MOVE_ANIMALS_UNDER_DISEASE_CONTROLS_TB_ENGLAND',
-      sections: [
-        originSection([originType('unrestricted-farm')]),
-        destinationSection([destinationType('unrestricted-farm')])
-      ]
-    }
-
-    const application = createApplication(applicationData)
-
-    expect(application.licenceType).toBe('')
+    expect(application.licenceType).toBe('TB15')
   })
 })
