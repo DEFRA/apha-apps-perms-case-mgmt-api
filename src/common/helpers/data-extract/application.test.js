@@ -47,7 +47,8 @@ describe('Application', () => {
     keyFacts: {
       licenceType: { type: 'text', value: 'LICENCE_TYPE' },
       requesterCph: { type: 'text', value: 'CPH_NUMBER' },
-      language: { type: 'text', value: 'cy' }
+      language: { type: 'text', value: 'cy' },
+      country: { type: 'text', value: 'Wales' }
     }
   }
 
@@ -59,6 +60,7 @@ describe('Application', () => {
     expect(application.licenceType).toBe('LICENCE_TYPE')
     expect(application.requesterCph).toBe('CPH_NUMBER')
     expect(application.language).toBe('cy')
+    expect(application.country).toBe('Wales')
   })
 
   it('returns wrapped sections and finds a section by key', () => {
@@ -81,5 +83,6 @@ describe('Application', () => {
     expect(application.licenceType).toBeUndefined()
     expect(application.requesterCph).toBeUndefined()
     expect(application.language).toBeUndefined()
+    expect(application.country).toBeUndefined()
   })
 })

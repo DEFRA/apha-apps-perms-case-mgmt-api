@@ -10,6 +10,7 @@ import { createLogger } from '../../helpers/logging/logger.js'
 import { Agent } from 'node:https'
 import CacheableLookup from 'cacheable-lookup'
 import { createApplication } from '../../helpers/data-extract/data-extract.js'
+import { chooseDestinations } from '../../helpers/routing/routing.js'
 
 /** @import {QueuedApplication} from '../../helpers/queue/queue.js' */
 
@@ -99,31 +100,13 @@ const processApplicationAndAcknowledge = async (message) => {
     return
   }
 
-  const featureFlags = config.get('featureFlags')
   const reference = queuedApplicationData.reference
   let processingFailed = false
 
-  let sendToSharepoint = featureFlags.sharepointIntegrationEnabled
-  let sendToCaseManagement = featureFlags.caseManagementIntegrationEnabled
-
-  const { sharepointOnlyCountyCodes, trafficSplitting } = config.get('routing')
-
-  if (sharepointOnlyCountyCodes?.includes(application.countyCode)) {
-    sendToCaseManagement = false
-  }
-
-  if (sendToSharepoint && sendToCaseManagement && application.licenceType) {
-    const split = trafficSplitting.find(
-      ({ value }) => value === application.licenceType
-    )
-
-    if (split) {
-      const trafficRoll = Math.random() * 100
-
-      sendToSharepoint = trafficRoll < split.sharepoint
-      sendToCaseManagement = !sendToSharepoint
-    }
-  }
+  const { sendToSharepoint, sendToCaseManagement } = chooseDestinations(
+    application,
+    reference
+  )
 
   if (sendToSharepoint) {
     try {

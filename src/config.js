@@ -1,6 +1,7 @@
 import convict from 'convict'
 import convictFormatWithValidator from 'convict-format-with-validator'
 
+import { convictValidateCountryList } from './common/helpers/convict/validate-country-list.js'
 import { convictValidateCountyCodeList } from './common/helpers/convict/validate-county-code-list.js'
 import { convictValidateMongoUri } from './common/helpers/convict/validate-mongo-uri.js'
 import { convictValidateTrafficSplitting } from './common/helpers/convict/validate-traffic-splitting.js'
@@ -8,6 +9,7 @@ import { convictValidateTrafficSplitting } from './common/helpers/convict/valida
 convict.addFormat(convictValidateTrafficSplitting)
 convict.addFormat(convictValidateMongoUri)
 convict.addFormat(convictValidateCountyCodeList)
+convict.addFormat(convictValidateCountryList)
 convict.addFormats(convictFormatWithValidator)
 
 const isProduction = process.env.NODE_ENV === 'production'
@@ -411,6 +413,12 @@ const config = convict({
     }
   },
   routing: {
+    caseManagementOnlyCountries: {
+      doc: 'Comma-separated list of countries (England, Wales, Scotland) routed to Case Management only, ignoring the county codes and traffic splitting, while Case Management is enabled',
+      format: 'country-list',
+      default: [],
+      env: 'CASE_MANAGEMENT_ONLY_COUNTRIES'
+    },
     sharepointOnlyCountyCodes: {
       doc: 'Comma-separated list of county codes that will be routed to Sharepoint only',
       format: 'county-code-list',
