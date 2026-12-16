@@ -142,9 +142,16 @@ describe('SQS Consumer Connector', () => {
       })
 
       it('should process Case Management and delete the message when it is the only integration enabled', async () => {
-        spyOnConfig('featureFlags', {
-          sharepointIntegrationEnabled: false,
-          caseManagementIntegrationEnabled: true
+        spyOnConfigMany({
+          featureFlags: {
+            sharepointIntegrationEnabled: false,
+            caseManagementIntegrationEnabled: true
+          },
+          routing: {
+            salesforceCountyCodesFilterEnabled: true,
+            salesforceEnabledCountyCodes: ['12'],
+            trafficSplitting: []
+          }
         })
         await sqs.pollOnce()
 
@@ -157,9 +164,16 @@ describe('SQS Consumer Connector', () => {
       })
 
       it('should process both integrations and delete the message when both are enabled', async () => {
-        spyOnConfig('featureFlags', {
-          sharepointIntegrationEnabled: true,
-          caseManagementIntegrationEnabled: true
+        spyOnConfigMany({
+          featureFlags: {
+            sharepointIntegrationEnabled: true,
+            caseManagementIntegrationEnabled: true
+          },
+          routing: {
+            salesforceCountyCodesFilterEnabled: true,
+            salesforceEnabledCountyCodes: ['12'],
+            trafficSplitting: []
+          }
         })
         await sqs.pollOnce()
 
@@ -342,14 +356,67 @@ describe('SQS Consumer Connector', () => {
         sqsMock.on(ReceiveMessageCommand).resolves({ Messages: [sqsMessage] })
       })
 
-      it('should not send applications from configured county codes to Case Management', async () => {
+      it.each([[[]], [['34']]])(
+        'should route an application only to SharePoint when its county is not enabled for Salesforce: %j',
+        async (salesforceEnabledCountyCodes) => {
+          spyOnConfigMany({
+            featureFlags: {
+              sharepointIntegrationEnabled: true,
+              caseManagementIntegrationEnabled: true
+            },
+            routing: {
+              salesforceCountyCodesFilterEnabled: true,
+              salesforceEnabledCountyCodes,
+              trafficSplitting: [
+                { value: 'TB15', sharepoint: 0, salesforce: 100 }
+              ]
+            }
+          })
+
+          await sqs.pollOnce()
+
+          expect(mockedSharepoint).toHaveBeenCalledTimes(1)
+          expect(mockedSharepoint.mock.calls[0][0].countyCode).toBe('12')
+          expect(mockedCaseManagement).not.toHaveBeenCalled()
+        }
+      )
+
+      it.each([[[]], [['34']]])(
+        'should bypass the county list when the filter is disabled: %j',
+        async (salesforceEnabledCountyCodes) => {
+          spyOnConfigMany({
+            featureFlags: {
+              sharepointIntegrationEnabled: true,
+              caseManagementIntegrationEnabled: true
+            },
+            routing: {
+              salesforceCountyCodesFilterEnabled: false,
+              salesforceEnabledCountyCodes,
+              trafficSplitting: [
+                { value: 'TB15', sharepoint: 0, salesforce: 100 }
+              ]
+            }
+          })
+
+          await sqs.pollOnce()
+
+          expect(mockedSharepoint).not.toHaveBeenCalled()
+          expect(mockedCaseManagement).toHaveBeenCalledWith(
+            expectedApplication,
+            testReference
+          )
+        }
+      )
+
+      it('should respect the Case Management feature flag when the county filter is disabled', async () => {
         spyOnConfigMany({
           featureFlags: {
             sharepointIntegrationEnabled: true,
-            caseManagementIntegrationEnabled: true
+            caseManagementIntegrationEnabled: false
           },
           routing: {
-            sharepointOnlyCountyCodes: ['12'],
+            salesforceCountyCodesFilterEnabled: false,
+            salesforceEnabledCountyCodes: [],
             trafficSplitting: []
           }
         })
@@ -357,7 +424,27 @@ describe('SQS Consumer Connector', () => {
         await sqs.pollOnce()
 
         expect(mockedSharepoint).toHaveBeenCalledTimes(1)
-        expect(mockedSharepoint.mock.calls[0][0].countyCode).toBe('12')
+        expect(mockedCaseManagement).not.toHaveBeenCalled()
+      })
+
+      it('should apply traffic splitting when the county filter is disabled', async () => {
+        spyOnConfigMany({
+          featureFlags: {
+            sharepointIntegrationEnabled: true,
+            caseManagementIntegrationEnabled: true
+          },
+          routing: {
+            salesforceCountyCodesFilterEnabled: false,
+            salesforceEnabledCountyCodes: [],
+            trafficSplitting: [
+              { value: 'TB15', sharepoint: 100, salesforce: 0 }
+            ]
+          }
+        })
+
+        await sqs.pollOnce()
+
+        expect(mockedSharepoint).toHaveBeenCalledTimes(1)
         expect(mockedCaseManagement).not.toHaveBeenCalled()
       })
 
@@ -377,6 +464,8 @@ describe('SQS Consumer Connector', () => {
               caseManagementIntegrationEnabled: true
             },
             routing: {
+              salesforceCountyCodesFilterEnabled: true,
+              salesforceEnabledCountyCodes: ['12'],
               trafficSplitting: [
                 {
                   value: 'TB15',
@@ -418,9 +507,16 @@ describe('SQS Consumer Connector', () => {
       })
 
       it('should use only Case Management when SharePoint is disabled', async () => {
-        spyOnConfig('featureFlags', {
-          sharepointIntegrationEnabled: false,
-          caseManagementIntegrationEnabled: true
+        spyOnConfigMany({
+          featureFlags: {
+            sharepointIntegrationEnabled: false,
+            caseManagementIntegrationEnabled: true
+          },
+          routing: {
+            salesforceCountyCodesFilterEnabled: true,
+            salesforceEnabledCountyCodes: ['12'],
+            trafficSplitting: []
+          }
         })
 
         await sqs.pollOnce()
@@ -439,6 +535,8 @@ describe('SQS Consumer Connector', () => {
             caseManagementIntegrationEnabled: true
           },
           routing: {
+            salesforceCountyCodesFilterEnabled: true,
+            salesforceEnabledCountyCodes: ['12'],
             trafficSplitting: []
           }
         })

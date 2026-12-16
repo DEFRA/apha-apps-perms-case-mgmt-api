@@ -106,9 +106,16 @@ const processApplicationAndAcknowledge = async (message) => {
   let sendToSharepoint = featureFlags.sharepointIntegrationEnabled
   let sendToCaseManagement = featureFlags.caseManagementIntegrationEnabled
 
-  const { sharepointOnlyCountyCodes, trafficSplitting } = config.get('routing')
+  const {
+    salesforceCountyCodesFilterEnabled,
+    salesforceEnabledCountyCodes,
+    trafficSplitting
+  } = config.get('routing')
 
-  if (sharepointOnlyCountyCodes?.includes(application.countyCode)) {
+  if (
+    salesforceCountyCodesFilterEnabled &&
+    !salesforceEnabledCountyCodes.includes(application.countyCode)
+  ) {
     sendToCaseManagement = false
   }
 
