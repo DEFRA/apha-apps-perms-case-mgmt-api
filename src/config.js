@@ -411,11 +411,17 @@ const config = convict({
     }
   },
   routing: {
-    sharepointOnlyCountyCodes: {
-      doc: 'Comma-separated list of county codes that will be routed to Sharepoint only',
+    salesforceCountyCodesFilterEnabled: {
+      doc: 'Restrict Salesforce routing to enabled county codes',
+      format: Boolean,
+      default: isProduction,
+      env: 'SALESFORCE_COUNTY_CODES_FILTER_ENABLED'
+    },
+    salesforceEnabledCountyCodes: {
+      doc: 'Comma-separated list of county codes enabled for Salesforce routing',
       format: 'county-code-list',
       default: [],
-      env: 'SHAREPOINT_ONLY_COUNTY_CODES'
+      env: 'SALESFORCE_ENABLED_COUNTY_CODES'
     },
     trafficSplitting: {
       doc: 'Traffic splitting configuration',
