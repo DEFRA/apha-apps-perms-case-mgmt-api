@@ -1,6 +1,8 @@
 import { Application } from './application.js'
 import { TbApplication } from './tb-application.js'
 
+/** @import {ApplicationData} from './application.js' */
+
 // Test data constants
 const BASE_APPLICATION_DATA = {
   journeyId: 'GET_PERMISSION_TO_MOVE_ANIMALS_UNDER_DISEASE_CONTROLS_TB_ENGLAND',
@@ -10,18 +12,6 @@ const BASE_APPLICATION_DATA = {
 const LICENCE_SECTION_BASE = {
   title: 'Licence Information',
   sectionKey: 'licence',
-  questionAnswers: []
-}
-
-const ORIGIN_SECTION_BASE = {
-  title: 'Origin Information',
-  sectionKey: 'origin',
-  questionAnswers: []
-}
-
-const DESTINATION_SECTION_BASE = {
-  title: 'Destination Information',
-  sectionKey: 'destination',
   questionAnswers: []
 }
 
@@ -64,56 +54,6 @@ const DESTINATION_EMAIL_QUESTION = {
     displayText: 'destination@example.com'
   }
 }
-
-const ORIGIN_TYPE_QUESTION = (value, displayText = value) => ({
-  question: 'Origin type',
-  questionKey: 'originType',
-  answer: {
-    type: /** @type {'radio'} */ ('radio'),
-    value,
-    displayText
-  }
-})
-
-const DESTINATION_TYPE_QUESTION = (value, displayText = value) => ({
-  question: 'Destination type',
-  questionKey: 'destinationType',
-  answer: {
-    type: /** @type {'radio'} */ ('radio'),
-    value,
-    displayText
-  }
-})
-
-const ON_OFF_FARM_QUESTION = (value, displayText = value) => ({
-  question: 'On or off farm',
-  questionKey: 'onOffFarm',
-  answer: {
-    type: /** @type {'radio'} */ ('radio'),
-    value,
-    displayText
-  }
-})
-
-const ORIGIN_CPH_QUESTION = (cphNumber) => ({
-  question: 'CPH Number',
-  questionKey: 'cphNumber',
-  answer: {
-    type: /** @type {'text'} */ ('text'),
-    value: cphNumber,
-    displayText: cphNumber
-  }
-})
-
-const DESTINATION_CPH_QUESTION = (cphNumber) => ({
-  question: 'Destination Farm CPH',
-  questionKey: 'destinationFarmCph',
-  answer: {
-    type: /** @type {'text'} */ ('text'),
-    value: cphNumber,
-    displayText: cphNumber
-  }
-})
 
 describe('TbApplication', () => {
   it('should be an instance of ExoticsApplication', () => {
@@ -172,17 +112,6 @@ describe('TbApplication', () => {
       const application = new TbApplication(applicationData)
 
       expect(application.emailAddress).toBe('test@example.com')
-    })
-
-    it('should return empty string when licence section does not exist', () => {
-      const applicationData = {
-        ...BASE_APPLICATION_DATA,
-        sections: []
-      }
-
-      const application = new TbApplication(applicationData)
-
-      expect(application.emailAddress).toBe('')
     })
 
     it('should return empty string when neither emailAddress nor destinationEmail exist', () => {
@@ -368,250 +297,14 @@ describe('TbApplication', () => {
     })
   })
 
-  describe('licenceType', () => {
-    it.each([
-      {
-        description: 'unrestricted origin to restricted destination',
-        originType: 'unrestricted-farm',
-        destinationType: 'tb-restricted-farm',
-        expectedLicenceType: 'TB15'
-      },
-      {
-        description: 'restricted origin to dedicated sale destination',
-        originType: 'tb-restricted-farm',
-        destinationType: 'dedicated-sale',
-        expectedLicenceType: 'TB16e'
-      },
-      {
-        description: 'afu origin to slaughter destination',
-        originType: 'afu',
-        destinationType: 'slaughter',
-        expectedLicenceType: 'TB16e'
-      },
-      {
-        description: 'afu origin to afu destination',
-        originType: 'afu',
-        destinationType: 'afu',
-        expectedLicenceType: 'TB16e'
-      },
-      {
-        description: 'afu origin to afu-or-market destination',
-        originType: 'afu',
-        destinationType: 'afu-or-market',
-        expectedLicenceType: 'TB16e'
-      },
-
-      {
-        description: 'restricted origin to slaughter destination',
-        originType: 'tb-restricted-farm',
-        destinationType: 'slaughter',
-        expectedLicenceType: 'TB24c'
-      },
-      {
-        description: 'unrestricted origin to unrestricted destination',
-        originType: 'market',
-        destinationType: 'unrestricted-farm',
-        expectedLicenceType: ''
-      }
-    ])(
-      'should return $expectedLicenceType for $description',
-      ({ originType, destinationType, expectedLicenceType }) => {
-        const applicationData = {
-          ...BASE_APPLICATION_DATA,
-          sections: [
-            {
-              ...ORIGIN_SECTION_BASE,
-              questionAnswers: [ORIGIN_TYPE_QUESTION(originType)]
-            },
-            {
-              ...DESTINATION_SECTION_BASE,
-              questionAnswers: [DESTINATION_TYPE_QUESTION(destinationType)]
-            }
-          ]
-        }
-
-        const application = new TbApplication(applicationData)
-
-        expect(application.licenceType).toBe(expectedLicenceType)
-      }
-    )
-
-    it('should return empty string when origin section is missing', () => {
-      const applicationData = {
-        ...BASE_APPLICATION_DATA,
-        sections: [
-          {
-            ...DESTINATION_SECTION_BASE,
-            questionAnswers: [DESTINATION_TYPE_QUESTION('tb-restricted-farm')]
-          }
-        ]
-      }
-
-      const application = new TbApplication(applicationData)
-
-      expect(application.licenceType).toBe('')
-    })
-
-    it('should return empty string when destination section is missing', () => {
-      const applicationData = {
-        ...BASE_APPLICATION_DATA,
-        sections: [
-          {
-            ...ORIGIN_SECTION_BASE,
-            questionAnswers: [ORIGIN_TYPE_QUESTION('unrestricted-farm')]
-          }
-        ]
-      }
-
-      const application = new TbApplication(applicationData)
-
-      expect(application.licenceType).toBe('')
-    })
-  })
-
-  describe('requesterCph', () => {
-    it('should return destination CPH when movement is on farm (to farm)', () => {
-      const applicationData = {
-        ...BASE_APPLICATION_DATA,
-        sections: [
-          {
-            ...ORIGIN_SECTION_BASE,
-            questionAnswers: [
-              ON_OFF_FARM_QUESTION('on'),
-              ORIGIN_CPH_QUESTION('12/345/6789')
-            ]
-          },
-          {
-            ...DESTINATION_SECTION_BASE,
-            questionAnswers: [DESTINATION_CPH_QUESTION('98/765/4321')]
-          }
-        ]
-      }
-
-      const application = new TbApplication(applicationData)
-
-      expect(application.requesterCph).toBe('98/765/4321')
-    })
-
-    it('should return origin CPH when movement is off farm (from farm)', () => {
-      const applicationData = {
-        ...BASE_APPLICATION_DATA,
-        sections: [
-          {
-            ...ORIGIN_SECTION_BASE,
-            questionAnswers: [
-              ON_OFF_FARM_QUESTION('off'),
-              ORIGIN_CPH_QUESTION('12/345/6789')
-            ]
-          },
-          {
-            ...DESTINATION_SECTION_BASE,
-            questionAnswers: [DESTINATION_CPH_QUESTION('98/765/4321')]
-          }
-        ]
-      }
-
-      const application = new TbApplication(applicationData)
-
-      expect(application.requesterCph).toBe('12/345/6789')
-    })
-
-    it('should return empty string when origin section is missing', () => {
-      const applicationData = {
-        ...BASE_APPLICATION_DATA,
-        sections: [
-          {
-            ...DESTINATION_SECTION_BASE,
-            questionAnswers: [DESTINATION_CPH_QUESTION('98/765/4321')]
-          }
-        ]
-      }
-
-      const application = new TbApplication(applicationData)
-
-      expect(application.requesterCph).toBe('')
-    })
-
-    it('should return empty string when destination section is missing', () => {
-      const applicationData = {
-        ...BASE_APPLICATION_DATA,
-        sections: [
-          {
-            ...ORIGIN_SECTION_BASE,
-            questionAnswers: [
-              ON_OFF_FARM_QUESTION('on'),
-              ORIGIN_CPH_QUESTION('12/345/6789')
-            ]
-          }
-        ]
-      }
-
-      const application = new TbApplication(applicationData)
-
-      expect(application.requesterCph).toBe('')
-    })
-
-    it('should return empty string when CPH numbers are missing', () => {
-      const applicationData = {
-        ...BASE_APPLICATION_DATA,
-        sections: [
-          {
-            ...ORIGIN_SECTION_BASE,
-            questionAnswers: [ON_OFF_FARM_QUESTION('on')]
-          },
-          {
-            ...DESTINATION_SECTION_BASE,
-            questionAnswers: []
-          }
-        ]
-      }
-
-      const application = new TbApplication(applicationData)
-
-      expect(application.requesterCph).toBe('')
-    })
-
-    it('should handle null CPH answer gracefully', () => {
-      const applicationData = {
-        ...BASE_APPLICATION_DATA,
-        sections: [
-          {
-            ...ORIGIN_SECTION_BASE,
-            questionAnswers: [
-              ON_OFF_FARM_QUESTION('off'),
-              {
-                question: 'CPH Number',
-                questionKey: 'cphNumber',
-                answer: /** @type {any} */ (null)
-              }
-            ]
-          },
-          {
-            ...DESTINATION_SECTION_BASE,
-            questionAnswers: [DESTINATION_CPH_QUESTION('98/765/4321')]
-          }
-        ]
-      }
-
-      const application = new TbApplication(applicationData)
-
-      expect(application.requesterCph).toBe('')
-    })
-  })
-
   describe('countyCode', () => {
     it('should return the first two digits of the requester CPH', () => {
+      /** @type {ApplicationData} */
       const applicationData = {
         ...BASE_APPLICATION_DATA,
-        sections: [
-          {
-            ...ORIGIN_SECTION_BASE,
-            questionAnswers: [
-              ON_OFF_FARM_QUESTION('off'),
-              ORIGIN_CPH_QUESTION('12/345/6789')
-            ]
-          }
-        ]
+        keyFacts: {
+          requesterCph: { type: 'text', value: '12/345/6789' }
+        }
       }
 
       const application = new TbApplication(applicationData)
@@ -620,18 +313,12 @@ describe('TbApplication', () => {
     })
 
     it('should return the first two digits of the destination CPH for on-farm movements', () => {
+      /** @type {ApplicationData} */
       const applicationData = {
         ...BASE_APPLICATION_DATA,
-        sections: [
-          {
-            ...ORIGIN_SECTION_BASE,
-            questionAnswers: [ON_OFF_FARM_QUESTION('on')]
-          },
-          {
-            ...DESTINATION_SECTION_BASE,
-            questionAnswers: [DESTINATION_CPH_QUESTION('98/765/4321')]
-          }
-        ]
+        keyFacts: {
+          requesterCph: { type: 'text', value: '98/765/4321' }
+        }
       }
 
       const application = new TbApplication(applicationData)
@@ -687,41 +374,6 @@ describe('TbApplication', () => {
       const application = new TbApplication(applicationData)
 
       expect(application.get('nonExistentSection')).toBeUndefined()
-    })
-  })
-
-  describe('getRadioValue method (indirectly tested)', () => {
-    it('should handle missing section gracefully in licenceType calculation', () => {
-      const applicationData = {
-        ...BASE_APPLICATION_DATA,
-        sections: []
-      }
-
-      const application = new TbApplication(applicationData)
-
-      // This indirectly tests getRadioValue returning empty string for missing sections
-      expect(application.licenceType).toBe('')
-    })
-
-    it('should handle missing question gracefully in licenceType calculation', () => {
-      const applicationData = {
-        ...BASE_APPLICATION_DATA,
-        sections: [
-          {
-            ...ORIGIN_SECTION_BASE,
-            questionAnswers: [] // Missing originType
-          },
-          {
-            ...DESTINATION_SECTION_BASE,
-            questionAnswers: [] // Missing destinationType
-          }
-        ]
-      }
-
-      const application = new TbApplication(applicationData)
-
-      // This indirectly tests getRadioValue returning empty string for missing questions
-      expect(application.licenceType).toBe('')
     })
   })
 })

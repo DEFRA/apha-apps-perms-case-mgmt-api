@@ -14,7 +14,7 @@ export default {
   coveragePathIgnorePatterns: [
     '<rootDir>/node_modules/',
     '<rootDir>/.server',
-    'index.js'
+    '<rootDir>/src/index\\.js$'
   ],
   coverageDirectory: '<rootDir>/coverage',
   transform: {
@@ -25,6 +25,6 @@ export default {
       '@defra/hapi-tracing', // Supports ESM only
       'node-fetch', // Supports ESM only
       'cacheable-lookup' // Supports ESM only
-    ].join('|')}/)`
+    ].join('|')}/|mongodb/lib/runtime_adapters\\.js$)` // Transform dynamic import for Jest
   ]
 }

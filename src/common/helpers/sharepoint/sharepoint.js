@@ -9,10 +9,7 @@ import { statusCodes } from '../../constants/status-codes.js'
 import { generateSharepointNotificationContent } from '../email-content/email-content.js'
 import { fetchFile, getFileExtension } from '../file/file-utils.js'
 import { sendEmailToCaseWorker } from '../../connectors/notify/notify.js'
-import {
-  createSharepointItem,
-  validateKeyFactsPayload
-} from './sharepoint-item.js'
+import { createSharepointItem } from './sharepoint-item.js'
 import { createLogger } from '../logging/logger.js'
 import { config } from '../../../config.js'
 
@@ -30,7 +27,6 @@ const logger = createLogger()
  * @returns {Promise<void|HandlerError>}
  */
 export const processApplication = async (application, reference) => {
-  validateKeyFactsPayload(application, reference)
   try {
     await uploadSubmittedApplication(application, reference)
   } catch (error) {

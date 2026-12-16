@@ -314,7 +314,11 @@ describe('generateSharepointNotificationContent', () => {
             }
           ]
         }
-      ]
+      ],
+      keyFacts: {
+        licenceType: { type: 'text', value: 'TB15' },
+        requesterCph: { type: 'text', value: '12/3456/7890' }
+      }
     })
 
   beforeEach(() => {
